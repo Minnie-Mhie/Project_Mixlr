@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Resin Message</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f9f7ff, #d0e7ff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      text-align: center;
+      overflow: hidden;
+    }
+h1 {
+  font-size: 2rem;
+  color: #5a3df5;
+  margin-bottom: 10px;
+  animation: fadeIn 1s ease-in-out;
+}
+
+#date-time, #location {
+  font-size: 1rem;
+  margin: 5px 0;
+  color: #555;
+}
+
+#message {
+  background: #fff;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  width: 80%;
+  max-width: 400px;
+  margin: 20px 0;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+#message.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+button {
+  background: #5a3df5;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  font-size: 1rem;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin: 10px;
+}
+
+button:hover {
+  background: #4328c9;
+  transform: scale(1.05);
+}
+
+#contactBtn {
+  background: #fcb900;
+  color: #333;
+}
+
+#contactBtn:hover {
+  background: #ffcf4a;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+  </style>
+</head>
+<body>
+  <h1>Your Daily Resin Message</h1>
+  <div id="date-time"></div>
+  <div id="location">Fetching location...</div>
+  <div id="message">Press the button to reveal today’s message 💌</div><button id="revealBtn">Reveal Today’s Message</button> <button id="contactBtn">💬 Let's Connect!</button>
+
+  <script>
+    const messages = [
+      'You are a masterpiece in progress — shine boldly today! 🌸',
+      'Take a deep breath and smile. You’re doing better than you think 💖',
+      'Aisha, good things are already on their way to you',
+      'You are loved, valued, and meant to glow 🌞',
+      'Stay kind, stay curious, stay magical 💫'
+    ];
+
+    // Display date, day, and time
+    function updateDateTime() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('date-time').textContent = now.toLocaleDateString(undefined, options) +
+        ' • ' + now.toLocaleTimeString();
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Get location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          document.getElementById('location').textContent = `📍 Lat: ${latitude.toFixed(2)}, Long: ${longitude.toFixed(2)}`;
+        },
+        () => {
+          document.getElementById('location').textContent = 'Location unavailable.';
+        }
+      );
+    }
+
+    // Reveal message button logic
+    document.getElementById('revealBtn').addEventListener('click', () => {
+      const today = new Date().getDate();
+      const index = today % messages.length;
+      const messageEl = document.getElementById('message');
+      messageEl.textContent = messages[index];
+      messageEl.classList.add('show');
+      speakMessage(messages[index]);
+    });
+
+    // Contact button (fun tone)
+    document.getElementById('contactBtn').addEventListener('click', () => {
+      window.open('https://wa.me/message/GP5ZUE4BEFXCP1', '_blank');
+    });
+
+    // Text-to-speech
+    function speakMessage(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.pitch = 1;
+      utterance.rate = 1;
+      utterance.lang = 'en-US';
+      speechSynthesis.speak(utterance);
+    }
+  </script></body>
+</html>
